@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>听力随身练 · 个人版</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><img src="/brand.svg" alt="">听力随身练</a>
+      <span class="header-caption">个人版 · 本机工作台</span>
+      <div class="account" id="account" hidden><span class="status-dot"></span><span id="account-name"></span><button id="logout" class="text-button">退出</button></div>
+    </div>
+  </header>
+  <main class="page">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="boot" class="empty"><span class="loader"></span><p>正在读取你的学习工作台</p></div>
+    <section id="login-view" class="login-view" hidden>
+      <div class="login-intro">
+        <p class="eyebrow">更简单的听力任务体验</p>
+        <h1>登录，<br>开始你的听力任务<span>。</span></h1>
+        <p class="description">答题、订正与精听，一处完成。<br>每一步进度，都清晰可见。</p>
+        <ol class="login-steps"><li><small>01</small>微信扫码</li><li><small>02</small>选择任务</li><li><small>03</small>查看进度</li></ol>
+        <p class="muted small">沿用你的微信学生账号 · 本机保存登录状态</p>
+      </div>
+      <div class="login-card">
+        <h2>微信扫码登录</h2><p class="muted small">打开微信扫一扫，确认后进入任务列表</p>
+        <div class="qr-frame" id="qr-frame"><span class="loader" id="qr-loader" hidden></span><img id="qr-image" alt="微信扫码登录二维码" hidden></div>
+        <p id="login-status" role="status">点击下方按钮生成二维码</p>
+        <button id="qr-refresh" class="button button-primary">生成二维码</button>
+        <p class="login-footnote">授权完成后自动进入你的工作台</p>
+      </div>
+    </section>
+    <section id="tasks-view" class="tasks-view" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">我的工作台</p><h1>班级任务</h1><p class="muted" id="tasks-subtitle">正在读取任务</p></div>
+        <button id="refresh" class="button button-secondary"><span aria-hidden="true">↻</span>刷新任务</button>
+      </div>
+      <section id="job" class="job" hidden aria-labelledby="job-title">
+        <div class="job-heading"><div><span class="job-label" id="job-state"></span><h2 id="job-title">执行进度</h2></div><button id="stop" class="button button-danger">停止后续步骤</button></div>
+        <p id="job-mode" class="job-mode"></p>
+        <p id="job-message" role="status" aria-live="polite"></p>
+        <div class="progress-line"><progress id="job-progress" max="1" value="0"></progress><span id="job-count"></span></div>
+        <div id="countdown" class="countdown" hidden></div>
+        <details><summary>查看执行记录</summary><ol id="job-events"></ol></details>
+      </section>
+      <div class="tasks-toolbar">
+        <div class="tabs" role="tablist" aria-label="任务状态">
+          <button class="tab active" data-filter="all" role="tab" aria-selected="true">全部任务 <span id="count-all">0</span></button>
+          <button class="tab" data-filter="pending" role="tab" aria-selected="false">未完成 <span id="count-pending">0</span></button>
+          <button class="tab" data-filter="complete" role="tab" aria-selected="false">已完成 <span id="count-complete">0</span></button>
+        </div>
+        <label class="select-all"><input id="select-all" type="checkbox">选择可执行任务</label>
+      </div>
+      <div id="task-list" class="task-list" role="tabpanel"></div>
+      <div class="batch-bar">
+        <div><strong id="selection-count">未选择任务</strong><p>已完成的步骤会自动跳过</p></div>
+        <div class="batch-actions"><button id="run-all" class="button button-secondary">执行全部未完成</button><button id="run-selected" class="button button-primary" disabled>执行所选任务</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>听力随身练 · 非官方个人版</span><span>© 2026 HearHere Personal contributors · <a href="/license">GPLv3 · 无担保</a></span></footer>
+
+  <dialog id="preview" class="preview-dialog">
+    <div class="dialog-head"><div><p class="eyebrow">任务详情</p><h2 id="preview-title">正在读取题目</h2><p id="preview-subtitle" class="muted small"></p></div><button class="close-button" id="preview-close" aria-label="关闭详情">×</button></div>
+    <div class="preview-tabs tabs" role="tablist" aria-label="详情类型"><button class="tab active" data-preview="paper" role="tab" aria-selected="true">题目与解析</button><button class="tab" data-preview="deep" role="tab" aria-selected="false">精听练习</button></div>
+    <div id="preview-content" class="preview-content"></div>
+    <div class="dialog-footer"><div class="import-tools"><button id="download-template" class="text-button">下载答案模板</button><button id="import-button" class="text-button">导入答案</button><input id="import-file" type="file" accept=".json,application/json" hidden></div><button id="preview-run" class="button button-primary">执行此任务</button></div>
+  </dialog>
+  <dialog id="confirm" class="confirm-dialog">
+    <div class="dialog-head"><h2 id="confirm-title">开始执行任务</h2><button id="confirm-close" class="close-button" aria-label="关闭确认">×</button></div>
+    <div class="confirm-body">
+      <p id="confirm-description"></p><ul id="confirm-tasks"></ul>
+      <fieldset class="execution-modes">
+        <legend>执行模式</legend>
+        <label class="mode-option"><input type="radio" name="execution-mode" value="direct" checked><span><strong>直接提交</strong><small>读取并核对答案后提交，不额外等待音频时长。</small></span></label>
+        <label class="mode-option"><input type="radio" name="execution-mode" value="timed"><span><strong>等待音频时长后提交</strong><small>答题等待整卷时长；精听按每题音频时长依次等待。</small></span></label>
+      </fieldset>
+      <div id="execution-note" class="execution-note">使用参考答案或已导入答案，依次完成答题、订正和精听。精听提交前和批量任务之间均缓冲 5 秒。执行会写入正式学习记录。</div>
+      <p class="muted small">已完成步骤自动跳过。执行期间可关闭页面；本机服务与网络需要保持运行。</p>
+    </div>
+    <div class="dialog-footer"><button id="confirm-cancel" class="button button-secondary">返回</button><button id="confirm-start" class="button button-primary">确认并开始</button></div>
+  </dialog>
+</body>
+</html>

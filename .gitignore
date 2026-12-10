@@ -1,0 +1,17 @@
+.private/
+artifacts/
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.token
+*.pem
+*.key
+*.wxapkg
+.DS_Store
+tools/yyb_login_helper/yyb_login_helper
+tools/yyb_login_helper/yyb_login_helper.exe

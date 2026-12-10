@@ -1,0 +1,27 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/yyb_login_helper/go.mod
+          cache: false
+      - run: npm test
+      - run: python -m pip install -r requirements.txt
+      - run: python -B -m unittest discover -s tools -p 'test_*.py'
+      - run: go test ./...
+        working-directory: tools/yyb_login_helper
+      - run: sh tools/yyb_login_helper/build.sh
